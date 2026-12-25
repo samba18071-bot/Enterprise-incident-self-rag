@@ -18,6 +18,7 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import Annotated
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
@@ -135,7 +136,8 @@ async def health_check(request: Request) -> HealthResponse:
     node_names = sorted(name for name in graph.nodes if name != "__start__")
     try:
         chunk_count = await vector_store.count_chunks()
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 — keep health checks responsive to backend failures
+        logger.warning("Failed to count indexed chunks: %s", exc)
         chunk_count = 0
 
     active_llm = settings.active_llm_provider()
@@ -386,7 +388,10 @@ async def chat_with_copilot_stream(payload: ChatRequest, request: Request) -> St
 
 
 @router.post("/upload", response_model=UploadResponse, dependencies=_protected)
-async def upload_runbook(request: Request, file: UploadFile = File(...)) -> UploadResponse:
+async def upload_runbook(
+    request: Request,
+    file: Annotated[UploadFile, File(...)],
+) -> UploadResponse:
     request.app.state.upload_limiter.check(client_ip(request))
     settings = _get_settings(request)
     vector_store = _get_vector_store(request)

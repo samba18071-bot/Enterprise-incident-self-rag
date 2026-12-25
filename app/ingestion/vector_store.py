@@ -128,7 +128,7 @@ class LocalSQLiteVectorStore:
                 return [_pack_vector(v) for v in embedder.embed(texts)]
 
             return await asyncio.to_thread(_run)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 — fall back to BM25 if ONNX/HF is unavailable
             logger.warning("Local dense embeddings unavailable (%s); using lexical BM25.", exc)
             return None
 

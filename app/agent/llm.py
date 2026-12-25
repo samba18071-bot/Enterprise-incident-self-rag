@@ -51,7 +51,7 @@ def build_chat_model(settings: Settings) -> ChatModelProtocol | None:
     return None
 
 
-async def invoke_structured(
+async def invoke_structured(  # noqa: UP047 — PEP 695 type parameters require Python 3.12
     llm: ChatModelProtocol,
     schema: type[T],
     messages: list[BaseMessage],

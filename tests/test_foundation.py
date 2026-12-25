@@ -1,6 +1,7 @@
 """Foundation tests — run locally with zero external API keys."""
 
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 from fastapi.testclient import TestClient
 
@@ -129,3 +130,15 @@ def test_api_end_to_end_without_api_keys(tmp_path: Path) -> None:
         assert client.get("/api/documents").json()["documents"] == []
         assert client.delete(f"/api/threads/{chat_data['thread_id']}").status_code == 200
         assert client.get("/api/threads").json()["threads"] == []
+
+
+def test_health_check_survives_vector_store_count_failure(tmp_path: Path) -> None:
+    app = create_app(_test_settings(tmp_path))
+    with TestClient(app) as client:
+        app.state.vector_store.count_chunks = AsyncMock(
+            side_effect=RuntimeError("index unavailable")
+        )
+        health = client.get("/api/health")
+
+    assert health.status_code == 200
+    assert health.json()["indexed_chunks"] == 0
