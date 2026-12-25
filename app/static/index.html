@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Enterprise Incident Command Center</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e56d9'%3E%3Cpath d='M12 2 4 5v6.1C4 16.5 7.4 21.4 12 23c4.6-1.6 8-6.5 8-11.9V5l-8-3zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6z'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <h1>Incident Command Center</h1>
+            <p class="brand-sub">Groq Self-RAG · Local Hybrid Runbook KB · Persistent Memory</p>
+          </div>
+        </div>
+        <div class="topbar-pills">
+          <span id="pill-llm" class="pill pill-neutral">LLM: loading…</span>
+          <span id="pill-kb" class="pill pill-neutral">KB: loading…</span>
+          <span id="pill-web" class="pill pill-neutral">Mode: loading…</span>
+          <a class="btn-ghost" href="/docs" target="_blank" rel="noreferrer">API Docs ↗</a>
+        </div>
+      </header>
+
+      <!-- Main 3-Pane Workspace -->
+      <div class="workspace">
+        <!-- Left Rail: Threads + Knowledge Base -->
+        <aside class="sidebar">
+          <section class="panel-section">
+            <div class="section-head">
+              <h2>Investigations</h2>
+              <button id="new-thread-btn" class="btn-small" type="button">+ New</button>
+            </div>
+            <ul id="thread-list" class="item-list">
+              <li class="empty-row">No saved threads yet.</li>
+            </ul>
+          </section>
+
+          <section class="panel-section panel-grow">
+            <div class="section-head">
+              <h2>Runbook KB</h2>
+              <span id="chunk-badge" class="count-badge">0 chunks</span>
+            </div>
+
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload runbook">
+              <input id="file-input" type="file" accept=".pdf,.txt,.md,.docx" hidden />
+              <p class="drop-title">Drop PDF, MD, TXT, or DOCX</p>
+              <p class="drop-sub">or click to browse (max 10 MB)</p>
+            </div>
+
+            <button id="ingest-sample-btn" class="btn-secondary btn-full" type="button">
+              Load Sample Runbooks (3)
+            </button>
+            <p id="upload-status" class="status-note" aria-live="polite"></p>
+
+            <ul id="docs-list" class="item-list">
+              <li class="empty-row">No runbooks uploaded yet.</li>
+            </ul>
+          </section>
+        </aside>
+
+        <!-- Center Pane: Chat -->
+        <main class="chat-pane">
+          <div class="chat-header">
+            <div>
+              <h2 id="thread-title">New Incident Investigation</h2>
+              <p id="thread-meta" class="muted-xs">Grounded responses with IsSUP &amp; IsUSE self-verification</p>
+            </div>
+            <button id="clear-view-btn" class="btn-ghost btn-sm" type="button">New Thread</button>
+          </div>
+
+          <div id="messages" class="messages" aria-live="polite">
+            <div id="welcome-state" class="welcome">
+              <p class="welcome-kicker">Enterprise Incident Response</p>
+              <h3>Ask about an active outage, alert, or runbook step.</h3>
+              <p class="welcome-desc">
+                Every query runs through contextualization, retrieval grading, optional query rewriting,
+                web fallback, and <strong>IsSUP</strong> / <strong>IsUSE</strong> self-checks before answering.
+              </p>
+              <div class="starter-grid">
+                <button class="starter-chip" type="button" data-prompt="payments-api CPU is at 92% and P99 latency spiked above 1500ms. What are the immediate triage and rollback steps?">
+                  payments-api high CPU &amp; P99 latency spike
+                </button>
+                <button class="starter-chip" type="button" data-prompt="PostgreSQL shows too many clients already and pg_pool_active_connections is over 90%. What should I check first?">
+                  PostgreSQL connection pool exhaustion triage
+                </button>
+                <button class="starter-chip" type="button" data-prompt="A production pod is stuck in CrashLoopBackOff with exit code 137. How do I investigate and mitigate?">
+                  Kubernetes CrashLoopBackOff / OOMKilled triage
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form id="chat-form" class="composer">
+            <textarea
+              id="query-input"
+              rows="2"
+              placeholder="Describe the incident, paste an alert, or ask a follow-up… (Enter to send, Shift+Enter for new line)"
+              required
+            ></textarea>
+            <button id="send-btn" class="btn-primary" type="submit">Send</button>
+          </form>
+        </main>
+
+        <!-- Right Inspector Drawer -->
+        <aside class="inspector">
+          <div class="tab-bar" role="tablist">
+            <button class="tab active" role="tab" aria-selected="true" data-tab="evidence">Evidence</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="audit">Audit Log</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="stack">Stack</button>
+          </div>
+
+          <div id="tab-evidence" class="tab-panel active">
+            <p id="evidence-hint" class="status-note">
+              Click any assistant response to inspect the retrieved excerpts and Self-RAG checks.
+            </p>
+            <div id="checks-summary" class="checks-summary hidden"></div>
+            <div id="evidence-list" class="evidence-list"></div>
+          </div>
+
+          <div id="tab-audit" class="tab-panel">
+            <div id="audit-list" class="audit-list">
+              <p class="empty-row">No investigations logged yet.</p>
+            </div>
+          </div>
+
+          <div id="tab-stack" class="tab-panel">
+            <div id="stack-details" class="stack-cards"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

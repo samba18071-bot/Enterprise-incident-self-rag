@@ -1,0 +1,7 @@
+# Replace copilot.yourdomain.com with your real domain pointed at the DigitalOcean Droplet IP.
+# Caddy automatically provisions & renews TLS certificates on ports 80 and 443.
+
+{$DOMAIN:localhost} {
+    encode gzip
+    reverse_proxy incident-copilot:8000
+}

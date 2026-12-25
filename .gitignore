@@ -1,0 +1,25 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Python virtual environment, build artifacts & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local SQLite database & uploaded files (never commit private data!)
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/uploads/
+
+# OS files
+.DS_Store
+
+# Empty nested clone created locally
+Enterprise-incident-self-rag/

@@ -1,0 +1,135 @@
+[
+  {
+    "mode": "local_sqlite_hybrid",
+    "total_queries": 30,
+    "overall": {
+      "recall@1": 0.8,
+      "recall@3": 0.933,
+      "mrr": 0.85
+    },
+    "exact": {
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+    },
+    "paraphrase": {
+      "recall@1": 0.6,
+      "recall@3": 0.867,
+      "mrr": 0.7
+    },
+    "misses": [
+      {
+        "id": "para-cpu-01",
+        "kind": "paraphrase",
+        "expected": "high_cpu_latency.md",
+        "top_sources": [
+          "k8s_crashloopbackoff_triage.md",
+          "database_connection_pool_exhaustion.md",
+          "high_cpu_latency.md"
+        ],
+        "rank": 3
+      },
+      {
+        "id": "para-cpu-02",
+        "kind": "paraphrase",
+        "expected": "high_cpu_latency.md",
+        "top_sources": [
+          "k8s_crashloopbackoff_triage.md",
+          "high_cpu_latency.md",
+          "k8s_crashloopbackoff_triage.md"
+        ],
+        "rank": 2
+      },
+      {
+        "id": "para-cpu-04",
+        "kind": "paraphrase",
+        "expected": "high_cpu_latency.md",
+        "top_sources": [],
+        "rank": null
+      },
+      {
+        "id": "para-cpu-05",
+        "kind": "paraphrase",
+        "expected": "high_cpu_latency.md",
+        "top_sources": [
+          "k8s_crashloopbackoff_triage.md",
+          "k8s_crashloopbackoff_triage.md",
+          "high_cpu_latency.md"
+        ],
+        "rank": 3
+      },
+      {
+        "id": "para-pg-02",
+        "kind": "paraphrase",
+        "expected": "database_connection_pool_exhaustion.md",
+        "top_sources": [],
+        "rank": null
+      },
+      {
+        "id": "para-pg-05",
+        "kind": "paraphrase",
+        "expected": "database_connection_pool_exhaustion.md",
+        "top_sources": [
+          "high_cpu_latency.md",
+          "high_cpu_latency.md",
+          "database_connection_pool_exhaustion.md"
+        ],
+        "rank": 3
+      }
+    ]
+  },
+  {
+    "mode": "local_hybrid_rrf",
+    "total_queries": 30,
+    "overall": {
+      "recall@1": 0.9,
+      "recall@3": 1.0,
+      "mrr": 0.944
+    },
+    "exact": {
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+    },
+    "paraphrase": {
+      "recall@1": 0.8,
+      "recall@3": 1.0,
+      "mrr": 0.889
+    },
+    "misses": [
+      {
+        "id": "para-cpu-04",
+        "kind": "paraphrase",
+        "expected": "high_cpu_latency.md",
+        "top_sources": [
+          "database_connection_pool_exhaustion.md",
+          "high_cpu_latency.md",
+          "high_cpu_latency.md"
+        ],
+        "rank": 2
+      },
+      {
+        "id": "para-cpu-05",
+        "kind": "paraphrase",
+        "expected": "high_cpu_latency.md",
+        "top_sources": [
+          "k8s_crashloopbackoff_triage.md",
+          "database_connection_pool_exhaustion.md",
+          "high_cpu_latency.md"
+        ],
+        "rank": 3
+      },
+      {
+        "id": "para-pg-02",
+        "kind": "paraphrase",
+        "expected": "database_connection_pool_exhaustion.md",
+        "top_sources": [
+          "k8s_crashloopbackoff_triage.md",
+          "database_connection_pool_exhaustion.md",
+          "database_connection_pool_exhaustion.md"
+        ],
+        "rank": 2
+      }
+    ]
+  }
+]

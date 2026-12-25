@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e ".[dev]" ruff mypy
+
+      - name: Lint (ruff)
+        run: .venv/bin/ruff check app scripts eval tests
+
+      - name: Type check (mypy)
+        run: .venv/bin/mypy --python-executable .venv/bin/python app scripts eval tests
+
+      - name: Frontend JS syntax check
+        run: node --check app/static/app.js
+
+      - name: Unit & integration tests (pytest)
+        run: .venv/bin/pytest -v
+
+      - name: Retrieval benchmark (lexical baseline)
+        run: .venv/bin/python eval/run_eval.py --mode lexical

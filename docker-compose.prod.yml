@@ -1,0 +1,41 @@
+services:
+  incident-copilot:
+    build: .
+    container_name: enterprise-incident-copilot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SQLITE_DB_PATH: /app/data/incident_copilot.db
+      UPLOAD_DIR: /app/data/uploads
+    expose:
+      - "8000"
+    volumes:
+      - copilot_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: enterprise-incident-caddy
+    restart: unless-stopped
+    depends_on:
+      incident-copilot:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  copilot_data:
+  caddy_data:
+  caddy_config:
