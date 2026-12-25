@@ -6,14 +6,12 @@ Important model differences handled here:
   - OpenAI `gpt-5-mini`: reasoning model that rejects custom `temperature` values.
 """
 
-from typing import Any, Protocol, TypeVar
+from typing import Any, Protocol
 
 from langchain_core.messages import BaseMessage
 from pydantic import BaseModel, SecretStr
 
 from app.config import Settings
-
-T = TypeVar("T", bound=BaseModel)
 
 
 class StructuredRunnable(Protocol):
@@ -51,7 +49,7 @@ def build_chat_model(settings: Settings) -> ChatModelProtocol | None:
     return None
 
 
-async def invoke_structured(
+async def invoke_structured[T: BaseModel](
     llm: ChatModelProtocol,
     schema: type[T],
     messages: list[BaseMessage],
